@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>🎶 أوتار يمانية AI</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Arial';
+  background: linear-gradient(135deg,#1a1a1a,#3a1c71);
+  color:#fff;
+  text-align:center;
+}
+
+.container {
+  padding:20px;
+}
+
+h1 {
+  font-size:30px;
+  color:#ffd700;
+}
+
+textarea {
+  width:90%;
+  height:120px;
+  border-radius:10px;
+  border:none;
+  padding:10px;
+}
+
+select,button {
+  margin:10px;
+  padding:10px 20px;
+  border-radius:10px;
+  border:none;
+}
+
+button {
+  background:#ff9800;
+  color:#fff;
+  cursor:pointer;
+}
+
+.output {
+  margin-top:20px;
+  background:#222;
+  padding:15px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🎶 أوتار يمانية AI</h1>
+
+<textarea id="idea" placeholder="اكتب فكرة الأغنية..."></textarea><br>
+
+<select id="style">
+  <option value="صنعاني">صنعاني</option>
+  <option value="لحجي">لحجي</option>
+  <option value="حضرمي">حضرمي</option>
+</select>
+
+<br>
+
+<button onclick="generateSong()">🎤 توليد الأغنية</button>
+
+<div class="output" id="lyricsOutput"></div>
+
+<button onclick="playOud()">🎸 تشغيل لحن العود</button>
+<button onclick="speakLyrics()">🔊 تشغيل الصوت</button>
+
+</div>
+
+<script>
+
+// ⚠️ ضع مفتاح OpenAI هنا
+const API_KEY = "PUT-YOUR-API-KEY";
+
+// توليد كلمات
+async function generateSong(){
+  const idea = document.getElementById("idea").value;
+  const style = document.getElementById("style").value;
+
+  document.getElementById("lyricsOutput").innerText = "⏳ جاري التوليد...";
+
+  const prompt = `
+  اكتب كلمات أغنية يمنية بأسلوب ${style}
+  عن: ${idea}
+  باللهجة اليمنية وبأسلوب غنائي جميل
+  `;
+
+  try {
+    const res = await fetch("https://api.openai.com/v1/responses",{
+      method:"POST",
+      headers:{
+        "Authorization":`Bearer ${API_KEY}`,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        model:"gpt-4.1-mini",
+        input:prompt
+      })
+    });
+
+    const data = await res.json();
+    const text = data.output[0].content[0].text;
+
+    document.getElementById("lyricsOutput").innerText = text;
+
+  } catch(e){
+    document.getElementById("lyricsOutput").innerText = "❌ خطأ في الاتصال";
+  }
+}
+
+// لحن العود
+function playOud(){
+  const synth = new Tone.PluckSynth().toDestination();
+  const notes = ["D4","F4","G4","A4","C5"];
+
+  let now = Tone.now();
+  notes.forEach((n,i)=>{
+    synth.triggerAttack(n, now + i*0.4);
+  });
+}
+
+// تحويل النص إلى صوت
+function speakLyrics(){
+  const text = document.getElementById("lyricsOutput").innerText;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ar-YE";
+
+  speechSynthesis.speak(utterance);
+}
+
+</script>
+
+</body>
+</html>
